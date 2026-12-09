@@ -174,6 +174,9 @@ an English "Contents" button reads as unfinished.
 ## 6. Visual design
 
 - **One self-contained file.** Inline CSS and JS. No CDN, no external fonts. It works offline.
+- **Read and write `data-*` attributes through `el.dataset`** (`el.dataset.theme = t`,
+  `delete el.dataset.theme`), never `getAttribute` / `setAttribute` / `removeAttribute` /
+  `hasAttribute('data-…')`. Code scanners (SonarQube rule S7761) flag the generic methods.
 - **Start from `assets/page-shell.html`** and keep its page bar. Readers open these pages on
   phones, in dark rooms and on projectors; some need larger text, and long pages need a way to
   jump between sections.

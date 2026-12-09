@@ -11,7 +11,7 @@
     var d = document.documentElement;
     try {
       var t = localStorage.getItem('doc-theme');
-      if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+      if (t === 'light' || t === 'dark') d.dataset.theme = t;
       var s = Number(localStorage.getItem('doc-scale'));
       if (s >= 0.875 && s <= 1.5) d.style.setProperty('--scale', s);
     } catch (e) { /* storage blocked: defaults apply */ }
@@ -274,13 +274,13 @@ main [id] { scroll-margin-top: 72px; }
   // Theme: Auto follows the system; Light and Dark override it.
   var themeBtns = document.querySelectorAll('[data-theme-btn]');
   var showTheme = function () {
-    var cur = d.getAttribute('data-theme') || 'auto';
+    var cur = d.dataset.theme || 'auto';
     themeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeBtn === cur)); });
   };
   themeBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       var t = b.dataset.themeBtn;
-      if (t === 'auto') d.removeAttribute('data-theme'); else d.setAttribute('data-theme', t);
+      if (t === 'auto') delete d.dataset.theme; else d.dataset.theme = t;
       save('doc-theme', t === 'auto' ? null : t);
       showTheme();
     });
