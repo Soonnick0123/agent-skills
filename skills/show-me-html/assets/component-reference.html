@@ -114,6 +114,9 @@ h2:hover .h-anchor, .h-anchor:focus-visible { opacity: 1; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
 .pop-contents { left: 16px; width: min(360px, calc(100vw - 32px)); padding: 8px; }
 .pop-settings { right: 16px; width: min(296px, calc(100vw - 32px)); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.pop-settings, .pop-settings fieldset { margin: 0; min-width: 0; }
+.pop-settings fieldset { padding: 0; border: 0; }
+.pop-settings legend { padding: 0; }
 .pop-label { font: 700 12px/16px var(--font); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; }
 .seg { display: flex; align-items: center; padding: 4px; gap: 4px; border-radius: 12px; background: var(--surface-2); }
 .seg button { flex: 1; }
@@ -244,7 +247,9 @@ svg text { font-family: var(--font); fill: var(--text); }
 .order .num.opt { background: var(--warn-soft); color: var(--warn); }
 
 /* Stepper */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.steps > li { display: flex; min-width: 0; }
+.steps > li > .step { flex: 1; }
 .step { border-radius: 0.75rem; padding: 0.75rem; background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.25rem; transition: background-color .2s, border-color .2s; min-width: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .step .n { font-size: 0.75rem; line-height: 1rem; color: var(--muted); font-weight: 700; }
 .step .h { font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; }
@@ -347,20 +352,20 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 7.5 5h1L14 19M4.2 14h7.6M15 19l3.5-9h.5l3.5 9M16 16.5h5.5"/></svg></button>
     <!-- Both contents lists are built from each main section[id] and its h2; do not write them by hand. -->
     <nav class="pop pop-contents" id="docNav" aria-label="Contents" hidden><ol class="toc"></ol></nav>
-    <div class="pop pop-settings" id="docSettings" role="group" aria-label="Display settings" hidden>
-      <div><p class="pop-label" id="themeLabel">Theme</p>
-        <div class="seg" role="group" aria-labelledby="themeLabel">
+    <fieldset class="pop pop-settings" id="docSettings" aria-label="Display settings" hidden>
+      <fieldset><legend class="pop-label">Theme</legend>
+        <div class="seg">
           <button type="button" data-theme-btn="auto" aria-pressed="true" title="Follow the system">Auto</button>
           <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
           <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
-        </div></div>
-      <div><p class="pop-label" id="sizeLabel">Text size</p>
-        <div class="seg" role="group" aria-labelledby="sizeLabel">
+        </div></fieldset>
+      <fieldset><legend class="pop-label">Text size</legend>
+        <div class="seg">
           <button type="button" data-scale-btn="-1" aria-label="Smaller text">A−</button>
           <span class="size-value" aria-live="polite">100 %</span>
           <button type="button" data-scale-btn="1" aria-label="Larger text">A+</button>
-        </div></div>
-    </div>
+        </div></fieldset>
+    </fieldset>
   </div>
   <div class="bar-progress" aria-hidden="true"></div>
 </header>
@@ -502,7 +507,7 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
 <section id="lifecycle">
   <h2>5. Lifecycle</h2>
   <div class="card stepper">
-    <div class="steps" role="list"></div>
+    <ol class="steps"></ol>
     <div class="bar"><i></i></div>
     <div class="scroll">
       <svg class="dg" id="stepSvg" viewBox="0 0 920 380" width="100%" style="min-width:40rem" role="img"
@@ -691,10 +696,15 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
     }
     return m;
   };
+  // Arrowhead colour: grey when off; when on, amber for an optional arrow, otherwise primary.
+  const markerKey = (opt, on) => {
+    if (!on) return 'm';
+    return opt ? 'w' : 'p';
+  };
   const setCur = (m, id, on) => {
     const e = m.edges[id];
     e.g.classList.toggle('cur', on);
-    e.path.setAttribute('marker-end', `url(#${m.uid}-${on ? (e.opt ? 'w' : 'p') : 'm'})`);
+    e.path.setAttribute('marker-end', `url(#${m.uid}-${markerKey(e.opt, on)})`);
   };
   // Moves one dot along the edges one after another, in a loop. `solo`: only the edge with the
   // dot is highlighted (overview); otherwise all the given edges stay highlighted (stepper).
@@ -732,12 +742,12 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
   const stepDg = draw(document.getElementById('stepSvg'), 's');
   const cards = STAGES.map((s, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'step'; b.setAttribute('role', 'listitem');
+    b.type = 'button'; b.className = 'step';
     const arrows = s.e.length ? `arrow${s.e.length > 1 ? 's' : ''} ${s.e.join(' ')}` : 'no arrow';
     b.innerHTML = `<span class="n">${i + 1} · ${arrows}</span><span class="h"></span><span class="d"></span>`;
     b.querySelector('.h').textContent = s.t; b.querySelector('.d').textContent = s.p[0];
     b.onclick = () => { stop(); show(i); };
-    list.append(b); return b;
+    const li = document.createElement('li'); li.append(b); list.append(li); return b;
   });
   let cur = 0, timer = null;
   const show = (i) => {
@@ -807,12 +817,15 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
   document.getElementById('markWarn').style.left = pct(WARN);
   document.getElementById('markLimit').style.left = pct(LIMIT);
   const slider = document.getElementById('demoValue');
+  // The result for a value: [class, icon, heading, sentence].
+  const verdict = (v) => {
+    if (v >= LIMIT) return ['err', '✕', '[The system] stops [the action]', `The value is ${v}. The limit is ${LIMIT}.`];
+    if (v >= WARN) return ['warn', '!', '[The system] shows a warning', `The value is ${v}. Warnings start at ${WARN}.`];
+    return ['ok', '✓', '[The system] works normally', `The value is ${v}. This is below ${WARN}.`];
+  };
   const update = () => {
     const v = Number(slider.value);
-    const [cls, icon, head, body] =
-      v >= LIMIT ? ['err', '✕', '[The system] stops [the action]', `The value is ${v}. The limit is ${LIMIT}.`]
-      : v >= WARN ? ['warn', '!', '[The system] shows a warning', `The value is ${v}. Warnings start at ${WARN}.`]
-      : ['ok', '✓', '[The system] works normally', `The value is ${v}. This is below ${WARN}.`];
+    const [cls, icon, head, body] = verdict(v);
     document.getElementById('demoResult').className = 'result ' + cls;
     document.getElementById('demoIcon').textContent = icon;
     document.getElementById('demoHead').textContent = head;
@@ -901,12 +914,13 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
   });
 
   // PDF: the browser's print window makes the PDF. A line at the top of the paper says when.
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
   var meta = document.createElement('p');
   meta.className = 'print-only print-meta';
   document.querySelector('main').prepend(meta);
   window.addEventListener('beforeprint', function () {
-    var t = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    meta.textContent = 'Exported on ' + t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) +
+    var t = new Date();
+    meta.textContent = 'Exported on ' + t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) +
       (/^https?:/.test(location.protocol) ? ' from ' + location.href.split('#')[0] : '') + '.';
   });
   if (!sections.length) { navBtn.hidden = true; side.hidden = true; }

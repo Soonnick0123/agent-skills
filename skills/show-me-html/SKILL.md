@@ -174,9 +174,16 @@ an English "Contents" button reads as unfinished.
 ## 6. Visual design
 
 - **One self-contained file.** Inline CSS and JS. No CDN, no external fonts. It works offline.
-- **Read and write `data-*` attributes through `el.dataset`** (`el.dataset.theme = t`,
-  `delete el.dataset.theme`), never `getAttribute` / `setAttribute` / `removeAttribute` /
-  `hasAttribute('data-…')`. Code scanners (SonarQube rule S7761) flag the generic methods.
+- **Write code that passes code scanners (SonarQube).** Pages are often committed to a repo
+  and scanned:
+  - Read and write `data-*` attributes through `el.dataset` (`el.dataset.theme = t`,
+    `delete el.dataset.theme`), never `getAttribute` / `setAttribute` / `removeAttribute` /
+    `hasAttribute('data-…')` (S7761).
+  - Do not nest ternaries. Use `if` / `return` in a small function (S3358).
+  - A helper that uses no variable of the function around it goes in the outer scope, not
+    inside a handler or callback (S7721).
+  - Use the native element, not an ARIA role on a `div`: `<fieldset>` + `<legend>` instead of
+    `role="group"`, `<button>` instead of `role="button"`, and so on (S6819).
 - **Start from `assets/page-shell.html`** and keep its page bar. Readers open these pages on
   phones, in dark rooms and on projectors; some need larger text, and long pages need a way to
   jump between sections.
