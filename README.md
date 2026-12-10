@@ -48,6 +48,12 @@ npx skills add Soonnick0123/agent-skills --skill show-me-html
 npx skills add Soonnick0123/agent-skills --skill ui-design-tokens
 ```
 
+Update to the latest version:
+
+```sh
+npx skills update show-me-html ui-design-tokens
+```
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
