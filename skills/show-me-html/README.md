@@ -8,7 +8,8 @@ a how-it-works explainer, handbook, runbook, decision record, or a summary of a 
 - **Writing**: ASD-STE100 Simplified Technical English. One idea per sentence, numbered steps,
   one term for one thing, preconditions and cautions in their own boxes. Chinese rules included.
 - **Pictures that explain order**: flow diagrams with numbered arrows and a dot that runs the
-  calls in sequence; a step-through that highlights the parts of each stage; interactive demos
+  calls in sequence; a step-through that highlights the parts of each stage; sequence diagrams,
+  drawn from Mermaid text, for complex flows with many calls and error exits; interactive demos
   of the one rule that readers get wrong.
 - **Honest scope**: every page opens with a "Based on" box that lists its sources and what it
   does not cover.

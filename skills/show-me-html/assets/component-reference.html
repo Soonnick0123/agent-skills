@@ -246,6 +246,60 @@ svg text { font-family: var(--font); fill: var(--text); }
 .order .num { position: absolute; left: 0; top: -1px; width: 1.625rem; height: 1.375rem; border-radius: 9999px; background: var(--primary-soft); color: var(--on-primary-soft); font-size: 0.75rem; line-height: 1.375rem; font-weight: 700; text-align: center; }
 .order .num.opt { background: var(--warn-soft); color: var(--warn); }
 
+/* Choosing one of several views: buttons for up to 4 short options, a native <select> for
+   more (grouped with <optgroup>). The sequence diagram script picks one by the count. */
+.field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+.field > span { font-weight: 700; }
+select { font: 1rem/1.5rem var(--font); min-height: 2.75rem; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.seq-pick { flex-direction: row; align-items: center; gap: 0.75rem; font-size: 1rem; }
+.seq-pick select { flex: 1; min-width: 0; max-width: 28rem; }
+fieldset.seq-pick { border: 0; margin: 0; padding: 0; flex-wrap: wrap; gap: 0.5rem; }
+fieldset.seq-pick legend { float: left; margin-right: 0.25rem; padding: 0; font-weight: 700; line-height: 2.75rem; }
+button[aria-pressed="true"] { background: var(--primary-soft); color: var(--on-primary-soft); border-color: var(--primary); }
+
+/* Sequence diagrams: drawn by the script from Mermaid sequenceDiagram text. One column per
+   part, time runs down. break = a red "Stop when" frame, alt = an "If / Otherwise" frame. */
+.seq-fig { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.seq-fig[hidden] { display: none; }
+.seq-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.75rem; line-height: 1rem; color: var(--muted); }
+.seq-legend svg { width: 2.5rem; height: 0.75rem; vertical-align: middle; margin-right: 0.25rem; }
+.sq .pbox { fill: var(--surface-2); stroke: var(--line); }
+.sq .pbox.actor { fill: var(--primary-soft); stroke: var(--primary); }
+.sq .plabel { font-size: 12px; font-weight: 700; }
+.sq .life { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sq .m-line { stroke: var(--text); stroke-width: 1.25; fill: none; }
+.sq .m-line.reply { stroke-dasharray: 5 4; stroke: var(--muted); }
+.sq .m-line.async { stroke: var(--primary); }
+.sq .m-head { fill: var(--text); stroke: none; }
+.sq .m-head.reply { fill: var(--muted); }
+.sq .m-head.async { fill: none; stroke: var(--primary); stroke-width: 1.5; }
+.sq .m-text { font-size: 12px; }
+.sq .num circle { fill: var(--primary); }
+.sq .num text { font-size: 10px; font-weight: 700; fill: var(--surface); }
+.sq .note rect { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1; }
+.sq .note text { font-size: 12px; fill: var(--warn); }
+.sq .frame rect.box { fill: none; stroke-width: 1.25; }
+.sq .frame.break rect.box { stroke: var(--err); fill: color-mix(in srgb, var(--err-soft) 30%, transparent); }
+.sq .frame.alt rect.box { stroke: var(--primary); }
+.sq .frame .tab { stroke: none; }
+.sq .frame.break .tab { fill: var(--err); }
+.sq .frame.alt .tab { fill: var(--primary); }
+.sq .frame .tabt { font-size: 11px; font-weight: 700; fill: var(--surface); }
+.sq .frame .cond { font-size: 12px; font-weight: 700; }
+.sq .frame.break .cond { fill: var(--err); }
+.sq .frame.alt .cond { fill: var(--primary); }
+.sq .else-line { stroke: var(--primary); stroke-dasharray: 6 4; stroke-width: 1.25; }
+details.src summary { cursor: pointer; font-size: 0.875rem; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; }
+details.src pre { margin: 0; padding: 1rem; background: var(--code-bg); border-radius: 0.75rem; overflow-x: auto; font: 0.8125rem/1.25rem var(--mono); }
+details.src pre code { background: none; padding: 0; font-size: inherit; }
+/* On paper every scenario prints, each on its own page, at the page width. */
+@media print {
+  .seq-fig[hidden] { display: flex !important; }
+  .seq-fig + .seq-fig { break-before: page; }
+  .scroll > svg.sq { width: 100% !important; }
+}
+
 /* Stepper */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .steps > li { display: flex; min-width: 0; }
@@ -464,6 +518,69 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
       </div>
     </div>
   </div>
+</section>
+
+<!-- COMPONENT: Sequence diagrams. Use instead of (or beside) the box diagram when a process has
+     many calls between 4 or more parts, request/reply pairs, queue messages, and checks that
+     each can end the flow with an error (login, invitations, hand-offs between services). A
+     flowchart of such a process becomes crossing arrows and repeated error boxes; here each
+     part is one column, time runs down, and every failure exit is a "Stop when" frame.
+     - Write each scenario as Mermaid sequenceDiagram text in a script.seq-src with data-title
+       (and data-group when there are many). The script draws it; edit the text, not the SVG.
+     - One scenario shows at a time. The script builds the picker: buttons for up to 4
+       scenarios, a <select> for 5 or more, with one <optgroup> per data-group.
+     - Each break has the status code and the exact message. On paper every scenario prints. -->
+<section id="sequence">
+  <h2>[N]. Sequence diagrams</h2>
+  <p>[Say what the scenarios are, in one sentence.] Select a scenario to see its diagram.</p>
+  <div class="seq-legend" aria-hidden="true">
+    <span><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="32" y2="6" style="stroke:var(--text);stroke-width:1.25"/><path d="M32 2 L39 6 L32 10 Z" style="fill:var(--text)"/></svg>Request</span>
+    <span><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="32" y2="6" style="stroke:var(--muted);stroke-width:1.25;stroke-dasharray:5 4"/><path d="M32 2 L39 6 L32 10 Z" style="fill:var(--muted)"/></svg>Reply</span>
+    <span><svg viewBox="0 0 40 12"><line x1="2" y1="6" x2="36" y2="6" style="stroke:var(--primary);stroke-width:1.25"/><path d="M31 2 L38 6 L31 10" style="fill:none;stroke:var(--primary);stroke-width:1.5"/></svg>Message on the queue (async)</span>
+    <span><svg viewBox="0 0 40 12"><rect x="2" y="1" width="36" height="10" rx="2" style="fill:var(--err-soft);stroke:var(--err)"/></svg>Stop: the flow ends here when the condition is true</span>
+    <span><svg viewBox="0 0 40 12"><rect x="2" y="1" width="36" height="10" rx="2" style="fill:none;stroke:var(--primary)"/></svg>If / Otherwise</span>
+  </div>
+  <div id="seqPicker" class="no-print"></div>
+  <div id="seqFigs"></div>
+  <script type="text/plain" class="seq-src" data-group="[Group]" data-title="[Scenario title]">
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant S as Service
+    participant D as Database
+    participant Q as Queue
+
+    U->>B: [Action of the user]
+    B->>S: POST /[path] ([body])
+    S->>D: SELECT [what the service reads]
+    D-->>S: [Result] (or none)
+    break [Condition that ends the flow]
+        S-->>B: 404 "[Exact message]"
+    end
+    Note over S,D: [One fact the reader must know here]
+    alt [Condition]
+        S->>D: UPDATE [what]
+        S-)Q: Publish [event.name]
+    else [Other condition]
+        S->>S: [Work inside the service]
+    end
+    S-->>B: 204
+</script>
+  <script type="text/plain" class="seq-src" data-group="[Group]" data-title="[Second scenario title]">
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant S as Service
+
+    U->>B: [Action of the user]
+    B->>S: GET /[path]
+    break [Condition that ends the flow]
+        S-->>B: 403
+    end
+    S-->>B: 200 [What the reply holds]
+</script>
 </section>
 
 <!-- COMPONENT: Procedures. "Before you start" box, one card per task, "Cautions" box. -->
@@ -833,6 +950,200 @@ input[type=range] { width: 100%; min-height: 2.75rem; accent-color: var(--primar
   };
   slider.addEventListener('input', update);
   update();
+})();
+</script>
+<script>
+// ---------- Sequence diagrams: draw the Mermaid sequenceDiagram text of each .seq-src ----------
+// Subset: participant / actor, ->> (request), -->> (reply), -) (message on a queue),
+// Note over, break, alt / else, opt, end, autonumber. A line outside it gives a console warning.
+const SEQ = { COL: 150, TOP: 16, BOX_H: 44, LINE: 16, MAX_BUTTONS: 4 };
+// Interface strings: translate with references/ui-strings.md on a page that is not in English.
+const SEQ_TEXT = {
+  pick: 'Scenario', source: 'Show the Mermaid source', hint: 'Swipe sideways to see all of it.',
+  stop: 'Stop when', when: 'If', otherwise: 'Otherwise',
+  aria: (title, steps, parts) => title + '. Sequence diagram with ' + steps + ' numbered steps between ' + parts + '.',
+};
+const seqCanvas = document.createElement('canvas').getContext('2d');
+const seqFont = getComputedStyle(document.body).fontFamily;
+
+function seqEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function seqWidth(t, size, bold) {
+  seqCanvas.font = (bold ? '700 ' : '') + size + 'px ' + seqFont;
+  return seqCanvas.measureText(t).width;
+}
+function seqWrap(t, max, size, bold) {
+  const lines = [];
+  let cur = '';
+  t.split(' ').forEach((w) => {
+    const next = cur ? cur + ' ' + w : w;
+    if (cur && seqWidth(next, size, bold) > max) { lines.push(cur); cur = w; } else cur = next;
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+function seqParse(src) {
+  const g = { parts: [], idx: {}, items: [], auto: false };
+  src.split('\n').forEach((raw) => {
+    const l = raw.trim();
+    let m;
+    if (!l || l === 'sequenceDiagram') return;
+    if (l === 'autonumber') { g.auto = true; return; }
+    if ((m = l.match(/^(actor|participant)\s+(\S+)(?:\s+as\s+(.+))?$/))) {
+      g.idx[m[2]] = g.parts.length;
+      g.parts.push({ id: m[2], label: m[3] || m[2], actor: m[1] === 'actor' });
+      return;
+    }
+    if ((m = l.match(/^Note over\s+([^:]+):\s*(.*)$/))) { g.items.push({ t: 'note', ps: m[1].split(',').map((s) => s.trim()), text: m[2] }); return; }
+    if ((m = l.match(/^(break|alt|else|opt)\b\s*(.*)$/))) { g.items.push({ t: m[1], text: m[2] }); return; }
+    if (l === 'end') { g.items.push({ t: 'end' }); return; }
+    if ((m = l.match(/^(\w+)\s*(-->>|->>|--\)|-\))\s*(\w+)\s*:\s*(.*)$/))) {
+      g.items.push({ t: 'msg', from: m[1], to: m[3], kind: m[2], text: m[4] });
+      return;
+    }
+    console.warn('Sequence diagram: line not understood:', l);
+  });
+  return g;
+}
+function seqText(x, y, lines, cls, anchor) {
+  return lines.map((ln, i) => '<text class="' + cls + '" x="' + x + '" y="' + (y + i * SEQ.LINE) + '"' +
+    (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + seqEsc(ln) + '</text>').join('');
+}
+function seqKind(arrow) {
+  if (arrow === '-->>') return ' reply';
+  if (arrow === '-)' || arrow === '--)') return ' async';
+  return '';
+}
+function seqHead(x, y, dir, cls) {
+  if (cls === ' async') return '<path class="m-head async" d="M' + (x - dir * 8) + ' ' + (y - 5) + ' L' + x + ' ' + y + ' L' + (x - dir * 8) + ' ' + (y + 5) + '"/>';
+  return '<path class="m-head' + cls + '" d="M' + (x - dir * 9) + ' ' + (y - 5) + ' L' + x + ' ' + y + ' L' + (x - dir * 9) + ' ' + (y + 5) + ' Z"/>';
+}
+function seqBadge(x, y, k) {
+  return '<g class="num"><circle cx="' + x + '" cy="' + y + '" r="9"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + k + '</text></g>';
+}
+// The tab of a frame ("Stop when", "If", "Otherwise") and its condition. Sets f.last to the y under it.
+function seqFrameHead(f, y0, tab, cond) {
+  const tw = seqWidth(tab, 11, true) + 16;
+  const cl = seqWrap(cond, f.r - f.l - tw - 24, 12, true);
+  f.last = y0 + Math.max(22, cl.length * SEQ.LINE + 8) + 14;
+  return '<path class="tab" d="M' + f.l + ' ' + (y0 + 6) + ' a6 6 0 0 1 6 -6 h' + (tw - 6) + ' v16 l-6 6 h' + (-tw) + ' z"/>' +
+    '<text class="tabt" x="' + (f.l + 8) + '" y="' + (y0 + 15) + '">' + seqEsc(tab) + '</text>' +
+    seqText(f.l + tw + 10, y0 + 15, cl, 'cond');
+}
+function seqRender(src, title) {
+  const g = seqParse(src);
+  const X = (id) => 90 + g.idx[id] * SEQ.COL;
+  const W = 90 * 2 + (g.parts.length - 1) * SEQ.COL + 60;
+  const back = [], mid = [], front = [], stack = [];
+  let y = SEQ.TOP + SEQ.BOX_H + 20, num = 0;
+  g.items.forEach((it) => {
+    if (it.t === 'msg') {
+      num++;
+      const x1 = X(it.from), x2 = X(it.to), self = it.from === it.to, cls = seqKind(it.kind);
+      const span = self ? 230 : Math.abs(x2 - x1) - 34;
+      const lines = seqWrap(it.text, Math.max(span, 170), 12);
+      front.push(seqText(self ? x1 + 22 : (x1 + x2) / 2, y + 12, lines, 'm-text', self ? 'start' : 'middle'));
+      y += lines.length * SEQ.LINE + 6;
+      if (self) {
+        mid.push('<path class="m-line' + cls + '" d="M' + x1 + ' ' + y + ' h28 v18 h-24"/>', seqHead(x1 + 2, y + 18, -1, cls));
+        if (g.auto) front.push(seqBadge(x1 - 14, y, num));
+        y += 32;
+      } else {
+        const dir = x2 > x1 ? 1 : -1, end = x2 - dir * 2, gap = cls === ' async' ? 0 : 7;
+        mid.push('<line class="m-line' + cls + '" x1="' + x1 + '" y1="' + y + '" x2="' + (end - dir * gap) + '" y2="' + y + '"/>', seqHead(end, y, dir, cls));
+        if (g.auto) front.push(seqBadge(x1 + dir * 14, y, num));
+        y += 18;
+      }
+    } else if (it.t === 'note') {
+      const xs = it.ps.map(X), a = Math.min(...xs) - 60, b = Math.max(...xs) + 60;
+      const nl = seqWrap(it.text, b - a - 20, 12), h = nl.length * SEQ.LINE + 12;
+      front.push('<g class="note"><rect x="' + a + '" y="' + y + '" width="' + (b - a) + '" height="' + h + '" rx="4"/>' + seqText((a + b) / 2, y + 18, nl, '', 'middle') + '</g>');
+      y += h + 14;
+    } else if (it.t === 'break' || it.t === 'alt' || it.t === 'opt') {
+      const depth = stack.length, isBreak = it.t === 'break';
+      const f = { kind: isBreak ? 'break' : 'alt', y, l: 12 + depth * 8, r: W - 12 - depth * 8, parts: [] };
+      f.parts.push(seqFrameHead(f, y, isBreak ? SEQ_TEXT.stop : SEQ_TEXT.when, it.text));
+      y = f.last;
+      stack.push(f);
+    } else if (it.t === 'else') {
+      const f = stack[stack.length - 1];
+      y += 4;
+      f.parts.push('<line class="else-line" x1="' + f.l + '" y1="' + y + '" x2="' + f.r + '" y2="' + y + '"/>', seqFrameHead(f, y, SEQ_TEXT.otherwise, it.text));
+      y = f.last;
+    } else if (it.t === 'end') {
+      const f = stack.pop();
+      y += 2;
+      back.push('<g class="frame ' + f.kind + '"><rect class="box" x="' + f.l + '" y="' + f.y + '" width="' + (f.r - f.l) + '" height="' + (y - f.y) + '" rx="6"/>' + f.parts.join('') + '</g>');
+      y += 14;
+    }
+  });
+  const bottom = y + 6, H = bottom + SEQ.BOX_H + SEQ.TOP;
+  const heads = g.parts.map((p) => {
+    const x = X(p.id), lines = seqWrap(p.label, SEQ.COL - 24, 12, true), bw = SEQ.COL - 14;
+    const box = (yy) => '<rect class="pbox' + (p.actor ? ' actor' : '') + '" x="' + (x - bw / 2) + '" y="' + yy + '" width="' + bw + '" height="' + SEQ.BOX_H + '" rx="' + (p.actor ? 22 : 6) + '"/>' +
+      seqText(x, yy + SEQ.BOX_H / 2 + 4 - (lines.length - 1) * SEQ.LINE / 2, lines, 'plabel', 'middle');
+    return '<line class="life" x1="' + x + '" y1="' + (SEQ.TOP + SEQ.BOX_H) + '" x2="' + x + '" y2="' + bottom + '"/>' + box(SEQ.TOP) + box(bottom);
+  }).join('');
+  const aria = SEQ_TEXT.aria(title, num, g.parts.map((p) => p.label).join(', '));
+  // Natural size, so the 12 px labels stay readable. A wide diagram scrolls in its .scroll box.
+  return '<svg class="sq" viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;max-width:none" role="img" aria-label="' + seqEsc(aria) + '">' +
+    back.join('') + heads + mid.join('') + front.join('') + '</svg>';
+}
+(() => {
+  const srcs = [...document.querySelectorAll('.seq-src')];
+  const picker = document.getElementById('seqPicker'), figs = document.getElementById('seqFigs');
+  if (!srcs.length || !picker || !figs) return;
+  const figEls = srcs.map((s, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'seq-fig card';
+    fig.id = 'seq-' + (i + 1);
+    fig.innerHTML = '<h3>' + seqEsc(s.dataset.title) + '</h3><div class="scroll">' + seqRender(s.textContent, s.dataset.title) + '</div>' +
+      '<p class="scroll-hint">' + seqEsc(SEQ_TEXT.hint) + '</p>' +
+      '<details class="src no-print"><summary>' + seqEsc(SEQ_TEXT.source) + '</summary><pre><code>' +
+      seqEsc(s.textContent.replace(/^\n+|\s+$/g, '')) + '</code></pre></details>';
+    figs.append(fig);
+    return fig;
+  });
+  let sync = () => {};
+  if (srcs.length > SEQ.MAX_BUTTONS) {
+    // Many scenarios: one native select, one optgroup per data-group.
+    picker.innerHTML = '<label class="field seq-pick"><span>' + seqEsc(SEQ_TEXT.pick) + '</span><select></select></label>';
+    const sel = picker.querySelector('select'), groups = {};
+    srcs.forEach((s, i) => {
+      let parent = sel;
+      if (s.dataset.group) {
+        parent = groups[s.dataset.group];
+        if (!parent) {
+          parent = document.createElement('optgroup');
+          parent.label = s.dataset.group;
+          groups[s.dataset.group] = parent;
+          sel.append(parent);
+        }
+      }
+      parent.append(new Option(s.dataset.title, String(i)));
+    });
+    sel.addEventListener('change', () => show(Number(sel.value)));
+    sync = (k) => { sel.value = String(k); };
+  } else if (srcs.length > 1) {
+    // Few scenarios: one button each, all visible at once.
+    picker.innerHTML = '<fieldset class="field seq-pick"><legend>' + seqEsc(SEQ_TEXT.pick) + '</legend></fieldset>';
+    const set = picker.querySelector('fieldset');
+    const btns = srcs.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s.dataset.title;
+      b.addEventListener('click', () => show(i));
+      set.append(b);
+      return b;
+    });
+    sync = (k) => btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+  }
+  function show(k) {
+    figEls.forEach((f, i) => { f.hidden = i !== k; });
+    sync(k);
+  }
+  show(0);
 })();
 </script>
 <script>

@@ -64,6 +64,11 @@ Step 1 and the button must use the same words.
 | stage on paper (script) | Arrow {ids} / Arrows {ids} / No arrow | 箭頭 {ids} / 無箭頭 | 箭头 {ids} / 无箭头 |
 | stage diagram on paper `aria-label` (script) | Stage {n}, {title}: the parts and arrows of this stage are highlighted. | 第 {n} 階段「{title}」：圖中標出這個階段的元件和箭頭。 | 第 {n} 阶段“{title}”：图中标出这个阶段的组件和箭头。 |
 | demo card heading | Try it: … | 試試看：… | 试一试：… |
+| sequence picker label (`SEQ_TEXT.pick`) | Scenario | 情境 | 场景 |
+| sequence frame tabs (`SEQ_TEXT`) | Stop when / If / Otherwise | 停止條件 / 如果 / 否則 | 停止条件 / 如果 / 否则 |
+| sequence source box (`SEQ_TEXT.source`) | Show the Mermaid source | 顯示 Mermaid 原始碼 | 显示 Mermaid 源代码 |
+| sequence legend | Request / Reply / Message on the queue (async) / Stop: the flow ends here when the condition is true / If / Otherwise | 請求 / 回覆 / 佇列訊息（非同步）/ 停止：條件成立時，流程在這裡結束 / 如果 / 否則 | 请求 / 回复 / 队列消息（异步）/ 停止：条件成立时，流程在这里结束 / 如果 / 否则 |
+| sequence diagram `aria-label` (`SEQ_TEXT.aria`) | {title}. Sequence diagram with {n} numbered steps between {parts}. | {title}。循序圖，{parts} 之間共 {n} 個編號步驟。 | {title}。时序图，{parts} 之间共 {n} 个编号步骤。 |
 
 The words "stage", "arrow" and "part" are terms of the page. Use the same Chinese word in
 the stepper, in the diagram labels and in the text, and list them in the Terms table when the

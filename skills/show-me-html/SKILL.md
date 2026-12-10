@@ -19,11 +19,12 @@ Two assets:
   phone-width rules (section 6).
 - `assets/component-reference.html` — every component on the shell, with placeholder text in
   the target style: header with the "Based on" box, key points, terms, the numbered flow
-  diagram, procedures, the stepper paired with the diagram, the interactive rule demo, UI state
-  previews, condition → result, options, decisions, open items, sources. An HTML
-  comment above each one says when to use it. Copy the components the document needs, replace
-  every `[placeholder]`, and delete the rest. The diagram and the stepper are driven by the
-  `NODES`, `EDGES` and `STAGES` data in its script: edit the data, not the SVG.
+  diagram, sequence diagrams, procedures, the stepper paired with the diagram, the interactive
+  rule demo, UI state previews, condition → result, options, decisions, open items, sources. An
+  HTML comment above each one says when to use it. Copy the components the document needs,
+  replace every `[placeholder]`, and delete the rest. The diagram and the stepper are driven by
+  the `NODES`, `EDGES` and `STAGES` data in its script: edit the data, not the SVG. The sequence
+  diagrams are drawn from Mermaid text in `script.seq-src` blocks: edit the text, not the SVG.
 
 ## 1. Decide the document type and the reader
 
@@ -127,11 +128,41 @@ Component notes:
     stage change, highlight those, dim the rest, and run the dot along the stage's arrows.
   - On a phone the diagram scrolls sideways, so on a stage change scroll its box to centre the
     active parts. Otherwise the highlighted parts can be off screen.
-  - For a request/response flow with many calls, a sequence diagram (vertical lifelines,
-    arrows top to bottom in time order) is often clearer than the box layout. Choose the one
-    that makes the order obvious.
+  - For a request/response flow with many calls, use the sequence diagrams below instead.
   - For a summary or a timeline without parts, a horizontal timeline that marks the current
     phase is enough.
+- **Sequence diagrams**: for a complex process, often clearer than a flowchart or the box
+  diagram. Use them when the process has 4 or more parts, request/reply pairs, messages on a
+  queue, and checks that each can end the flow with an error (login, invitations, hand-offs
+  between services, admin actions). A flowchart of such a process turns into crossing arrows
+  and repeated error boxes. In a sequence diagram each part is one column, time runs down, and
+  the reader sees who calls whom, in which order, and where the flow stops.
+  - Keep a flowchart (or the box diagram) when the decisions happen inside one part, there are
+    few parts, or branches join again.
+  - One scenario per diagram (one admin action, one path through a login). Write each one as
+    Mermaid `sequenceDiagram` text in a `<script type="text/plain" class="seq-src"
+    data-title="…" data-group="…">`. The component's script draws it as inline SVG, with no
+    CDN. It understands `participant`, `actor`, `->>` (request), `-->>` (reply), `-)`
+    (message on a queue), `Note over`, `break`, `alt` / `else`, `opt`, `end` and `autonumber`.
+    It writes a console warning for any other line; rewrite that line in the subset.
+  - Always use `autonumber`, so each arrow has a step number.
+  - Put **every failure exit** in a `break` block with its status code and the exact message
+    (`S-->>B: 409 "Already a member"`). It draws as a red "Stop when" frame. Branches that
+    continue use `alt` / `else` ("If" / "Otherwise").
+  - Use the same participant names and order in every scenario of the page, so the columns
+    stay in the same place when the reader switches scenarios.
+  - Put the legend (request, reply, queue message, Stop when, If / Otherwise) above the
+    diagrams. Under each diagram, a "Show the Mermaid source" box shows the text. When the
+    text comes from a `.md` file, name that file in the "Based on" box.
+  - The page shows one scenario at a time (see "Choosing one of several views" below). On
+    paper every scenario prints, each on its own page.
+- **Choosing one of several views** (scenarios, tabs, examples): use buttons with
+  `aria-pressed` for up to 4 short options, so the reader sees all of them at once. For 5 or
+  more options, or long labels, use one native `<select>` with a visible label. When the
+  options fall into groups, put each group in an `<optgroup>`, and keep the options of one
+  group next to each other in the source. A row of 8 buttons wraps into several lines on a
+  phone and pushes the content down; a select stays one line and works with the keyboard and
+  touch. The sequence diagram script makes this choice from the number of scenarios.
 - **Interactive demo**: the one rule people get wrong (a time window, a threshold, a priority)
   as a slider or toggle that shows the result live. When it models real code, use the same
   formula and name the real function in a comment.
@@ -299,6 +330,9 @@ browser gives a good PDF. Nothing outside the page is needed.
 - The "Based on" box names every source used and every related part that is not covered.
 - In every flow diagram, a reader can tell the order of the calls without reading the text.
   The numbers on the arrows match the numbered list, and each stepper stage names its arrows.
+- Every sequence diagram draws with no "line not understood" warning in the console, and
+  every failure exit is a `break` with its status code and message.
+- A choice between more than 4 views is a `<select>`, not a row of buttons.
 - The contents lists (side list and dropdown) show every section, each link lands on its
   heading below the bar, and the bar names the right section at the top and at the end of the
   page.
