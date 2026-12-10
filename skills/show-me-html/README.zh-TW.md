@@ -15,7 +15,7 @@
 ## 頁面效果
 
 **[打開線上 demo →](https://soonnick0123.github.io/agent-skills/demo/price-lookup-demo.html)**
-這是一個介紹虛構價格 API 的示範頁面。可以試試動畫、分步驟講解、滑桿、「Aa」裏的主題和字體大小，以及 PDF 按鈕。原始檔案是 [`demo/price-lookup-demo.html`](../../demo/price-lookup-demo.html)。
+這是一個介紹虛構價格 API 的示範頁面。可以試試動畫、分步驟講解、循序圖、滑桿、「Aa」裏的主題和字體大小，以及 PDF 按鈕。原始檔案是 [`demo/price-lookup-demo.html`](../../demo/price-lookup-demo.html)。
 
 **桌面**：目錄固定在側欄，並標示你目前所在的章節。頁面列顯示目前的章節名稱，底邊顯示閱讀進度。
 

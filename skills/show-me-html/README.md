@@ -28,7 +28,7 @@ a how-it-works explainer, handbook, runbook, decision record, or a summary of a 
 ## What a page looks like
 
 **[Open the live demo →](https://soonnick0123.github.io/agent-skills/demo/price-lookup-demo.html)**
-A demo page about a made-up price API. Try the animations, the stepper, the slider, the theme
+A demo page about a made-up price API. Try the animations, the stepper, the sequence diagrams, the slider, the theme
 and text size under "Aa", and the PDF button. The source is [`demo/price-lookup-demo.html`](../../demo/price-lookup-demo.html).
 
 **Desktop**: the contents stay in a side column and mark the section you are in. The bar names
