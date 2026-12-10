@@ -52,20 +52,8 @@ by its sentences, so nothing that the screen shows on a click is lost on paper.
 
 ## Install
 
-**Claude Code**: run in a terminal, then restart Claude Code.
-
-```sh
-claude plugin marketplace add Soonnick0123/agent-skills
-claude plugin install show-me-html@soonnick-skills
-```
-
-**Other agents (Codex and others)**:
-
-```sh
-npx skills add Soonnick0123/agent-skills --skill show-me-html
-```
-
-To install every skill at once, see the [main README](../../README.md#install).
+The install and update steps for Claude Code and other agents are in the
+[main README](../../README.md#install). This skill is the `show-me-html` plugin there.
 
 ## Use
 

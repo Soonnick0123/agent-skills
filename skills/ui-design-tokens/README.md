@@ -22,20 +22,8 @@ a small, closed scale, so the agent picks from a table instead of inventing a nu
 
 ## Install
 
-**Claude Code**: run in a terminal, then restart Claude Code.
-
-```sh
-claude plugin marketplace add Soonnick0123/agent-skills
-claude plugin install ui-design-tokens@soonnick-skills
-```
-
-**Other agents (Codex and others)**:
-
-```sh
-npx skills add Soonnick0123/agent-skills --skill ui-design-tokens
-```
-
-To install every skill at once, see the [main README](../../README.md#install).
+The install and update steps for Claude Code and other agents are in the
+[main README](../../README.md#install). This skill is the `ui-design-tokens` plugin there.
 
 ## Use
 

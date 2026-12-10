@@ -35,20 +35,7 @@
 
 ## 安裝
 
-**Claude Code**：在終端機執行，然後重新啟動 Claude Code。
-
-```sh
-claude plugin marketplace add Soonnick0123/agent-skills
-claude plugin install show-me-html@soonnick-skills
-```
-
-**其他 agent（Codex 等）**：
-
-```sh
-npx skills add Soonnick0123/agent-skills --skill show-me-html
-```
-
-要一次安裝全部 skill，請看[主 README](../../README.zh-TW.md#安裝)。
+Claude Code 和其他 agent 的安裝與更新步驟都在[主 README](../../README.zh-TW.md#安裝)。這個 skill 在那裡對應 `show-me-html` 外掛。
 
 ## 使用
 
